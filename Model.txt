@@ -1,0 +1,596 @@
+# Practice Project: Enterprise Ticket Health Analyzer
+
+## Objective
+
+Build a clean, multi-file Python application that reads enterprise support tickets from a JSON file, analyzes ticket health, and generates JSON output reports.
+
+This project will help you practice:
+
+* Python classes
+* Object-oriented programming
+* JSON file handling
+* Error handling
+* Clean project structure
+* `main()` execution flow
+* Professional naming and formatting
+
+---
+
+## Project Structure
+
+Create this folder structure:
+
+```text
+enterprise_ticket_health_analyzer/
+│
+├── data/
+│   └── tickets.json
+│
+├── outputs/
+│   ├── ticket_health_report.json
+│   ├── urgent_tickets.json
+│   └── customer_updates.json
+│
+├── models.py
+├── managers.py
+├── file_handler.py
+├── main.py
+└── README.md
+```
+
+---
+
+## Input File
+
+Create:
+
+```text
+data/tickets.json
+```
+
+Use this sample data:
+
+```json
+[
+    {
+        "ticket_id": "INC1001",
+        "customer": "ABC Bank",
+        "severity": "P1",
+        "status": "Open",
+        "issue": "CIFS shares unavailable",
+        "created_days_ago": 4
+    },
+    {
+        "ticket_id": "INC1002",
+        "customer": "XYZ Finance",
+        "severity": "P2",
+        "status": "In Progress",
+        "issue": "High latency on volume",
+        "created_days_ago": 2
+    },
+    {
+        "ticket_id": "INC1003",
+        "customer": "Global Retail",
+        "severity": "P1",
+        "status": "Open",
+        "issue": "NFS mount failure",
+        "created_days_ago": 5
+    },
+    {
+        "ticket_id": "INC1004",
+        "customer": "Metro Healthcare",
+        "severity": "P3",
+        "status": "Closed",
+        "issue": "Snapshot policy clarification",
+        "created_days_ago": 1
+    },
+    {
+        "ticket_id": "INC1005",
+        "customer": "Delta Manufacturing",
+        "severity": "P2",
+        "status": "Open",
+        "issue": "Intermittent SMB authentication failure",
+        "created_days_ago": 6
+    }
+]
+```
+
+---
+
+# File Responsibilities
+
+## 1. `models.py`
+
+Create a `Ticket` class.
+
+### Ticket attributes
+
+Each ticket object should store:
+
+```text
+ticket_id
+customer
+severity
+status
+issue
+created_days_ago
+```
+
+---
+
+## Required Ticket Methods
+
+### Method 1: `is_urgent()`
+
+Purpose:
+
+Check whether a ticket is urgent.
+
+Logic:
+
+```text
+If severity is "P1", return True.
+Otherwise, return False.
+```
+
+Example:
+
+```text
+INC1001 has severity P1 → urgent → True
+INC1002 has severity P2 → not urgent → False
+```
+
+Expected idea:
+
+```python
+return self.severity == "P1"
+```
+
+---
+
+### Method 2: `is_stale()`
+
+Purpose:
+
+Check whether a ticket is old and still not closed.
+
+Logic:
+
+```text
+If created_days_ago is greater than 3
+AND
+status is not "Closed"
+then return True.
+
+Otherwise, return False.
+```
+
+Example:
+
+```text
+created_days_ago = 4 and status = Open → stale → True
+created_days_ago = 5 and status = Closed → not stale → False
+created_days_ago = 2 and status = In Progress → not stale → False
+```
+
+Expected idea:
+
+```python
+return self.created_days_ago > 3 and self.status != "Closed"
+```
+
+---
+
+### Method 3: `generate_summary()`
+
+Purpose:
+
+Generate a short one-line summary of a ticket.
+
+Logic:
+
+Use ticket details and return a string in this format:
+
+```text
+INC1001 - ABC Bank - P1 - Open - CIFS shares unavailable
+```
+
+Format:
+
+```text
+ticket_id - customer - severity - status - issue
+```
+
+Example:
+
+For this ticket:
+
+```json
+{
+    "ticket_id": "INC1001",
+    "customer": "ABC Bank",
+    "severity": "P1",
+    "status": "Open",
+    "issue": "CIFS shares unavailable"
+}
+```
+
+Expected output:
+
+```text
+INC1001 - ABC Bank - P1 - Open - CIFS shares unavailable
+```
+
+---
+
+### Method 4: `generate_customer_update()`
+
+Purpose:
+
+Generate a customer-friendly update message.
+
+Logic:
+
+Use:
+
+```text
+customer
+ticket_id
+issue
+status
+```
+
+Output format:
+
+```text
+Dear ABC Bank,
+
+We are currently reviewing your ticket INC1001 regarding CIFS shares unavailable.
+
+Current status: Open
+
+Regards,
+Support Team
+```
+
+Rules:
+
+```text
+Message should be polite.
+Message should include ticket ID.
+Message should include issue.
+Message should include current status.
+Message should not expose internal debugging details.
+```
+
+---
+
+## 2. `managers.py`
+
+Create a `TicketManager` class.
+
+### Responsibilities
+
+The `TicketManager` should:
+
+```text
+Convert ticket dictionaries into Ticket objects only once
+Generate all ticket summaries
+Get urgent tickets
+Get stale tickets
+Generate customer updates
+Generate ticket health report
+```
+
+### Important Design Rule
+
+Do not convert dictionaries into objects repeatedly inside every method.
+
+Bad design:
+
+```python
+for ticket in self.create_ticket_objects():
+```
+
+Good design:
+
+```python
+self.tickets = self.create_ticket_objects(ticket_data)
+```
+
+Then reuse:
+
+```python
+for ticket in self.tickets:
+```
+
+---
+
+## Required TicketManager Methods
+
+### Method 1: `create_ticket_objects(ticket_data)`
+
+Purpose:
+
+Convert raw JSON dictionaries into `Ticket` objects.
+
+Input:
+
+```text
+List of ticket dictionaries
+```
+
+Output:
+
+```text
+List of Ticket objects
+```
+
+---
+
+### Method 2: `generate_all_summaries()`
+
+Purpose:
+
+Generate summaries for all tickets.
+
+Output:
+
+```text
+List of summary strings
+```
+
+---
+
+### Method 3: `get_urgent_tickets()`
+
+Purpose:
+
+Return only urgent tickets.
+
+Logic:
+
+```text
+Loop through self.tickets.
+If ticket.is_urgent() is True, add ticket summary to urgent ticket list.
+Return urgent ticket list.
+```
+
+Output example:
+
+```json
+[
+    "INC1001 - ABC Bank - P1 - Open - CIFS shares unavailable",
+    "INC1003 - Global Retail - P1 - Open - NFS mount failure"
+]
+```
+
+---
+
+### Method 4: `get_stale_tickets()`
+
+Purpose:
+
+Return only stale tickets.
+
+Logic:
+
+```text
+Loop through self.tickets.
+If ticket.is_stale() is True, add ticket summary to stale ticket list.
+Return stale ticket list.
+```
+
+---
+
+### Method 5: `generate_customer_updates()`
+
+Purpose:
+
+Generate customer update messages for all tickets.
+
+Output:
+
+```text
+List of customer update strings
+```
+
+---
+
+### Method 6: `generate_ticket_health_report()`
+
+Purpose:
+
+Generate a dictionary report showing ticket health.
+
+Required output format:
+
+```json
+{
+    "total_tickets": 5,
+    "urgent_tickets": 2,
+    "stale_tickets": 3,
+    "open_tickets": 3,
+    "closed_tickets": 1
+}
+```
+
+Rules:
+
+```text
+total_tickets = total number of tickets
+urgent_tickets = count of tickets where is_urgent() is True
+stale_tickets = count of tickets where is_stale() is True
+open_tickets = count of tickets where status == "Open"
+closed_tickets = count of tickets where status == "Closed"
+```
+
+---
+
+## 3. `file_handler.py`
+
+Create a `Files` class.
+
+### Responsibilities
+
+```text
+Read JSON files
+Write JSON files
+Handle file-related errors gracefully
+```
+
+### Required Methods
+
+```text
+load_from_json()
+dump_to_json(data)
+```
+
+### Required Error Handling
+
+Inside `load_from_json()`, handle:
+
+```text
+FileNotFoundError
+json.JSONDecodeError
+Generic Exception
+```
+
+If file loading fails, return:
+
+```python
+[]
+```
+
+Reason:
+
+The rest of the application expects ticket data to be a list.
+
+---
+
+## 4. `main.py`
+
+### Responsibilities
+
+```text
+Define input file path
+Define output file paths
+Load ticket data
+Create TicketManager object
+Generate reports
+Write output files
+Print success message
+```
+
+Use this structure:
+
+```python
+def main():
+    ...
+
+
+if __name__ == "__main__":
+    main()
+```
+
+---
+
+## Required Output Files
+
+Your program must generate:
+
+```text
+outputs/ticket_health_report.json
+outputs/urgent_tickets.json
+outputs/customer_updates.json
+```
+
+---
+
+## Error Handling Tests
+
+### Test 1: Missing file
+
+Rename:
+
+```text
+data/tickets.json
+```
+
+to:
+
+```text
+data/tickets_backup.json
+```
+
+Run:
+
+```bash
+python3 main.py
+```
+
+Expected message:
+
+```text
+Error: data/tickets.json was not found.
+```
+
+---
+
+### Test 2: Invalid JSON
+
+Break the JSON format intentionally.
+
+Run:
+
+```bash
+python3 main.py
+```
+
+Expected message:
+
+```text
+Error: data/tickets.json contains invalid JSON.
+```
+
+---
+
+## Completion Checklist
+
+```text
+[ ] Correct folder structure created
+[ ] data/tickets.json created
+[ ] outputs folder created
+[ ] Ticket class created in models.py
+[ ] is_urgent() works
+[ ] is_stale() works
+[ ] generate_summary() works
+[ ] generate_customer_update() works
+[ ] TicketManager class created in managers.py
+[ ] Ticket objects created only once
+[ ] urgent tickets output generated
+[ ] stale ticket logic works
+[ ] ticket health report generated
+[ ] customer updates generated
+[ ] FileNotFoundError handled
+[ ] JSONDecodeError handled
+[ ] main.py uses main()
+[ ] main.py uses if __name__ == "__main__":
+[ ] Code uses clean names and formatting
+```
+
+---
+
+## Final Submission
+
+Submit:
+
+```text
+models.py
+managers.py
+file_handler.py
+main.py
+terminal output
+```
+
+Your code will be reviewed like an interviewer reviewing an AI engineering candidate.

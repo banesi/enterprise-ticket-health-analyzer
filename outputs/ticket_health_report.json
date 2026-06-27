@@ -1,0 +1,7 @@
+{
+    "total_tickets": 5,
+    "urgent_tickets": 2,
+    "stale_tickets": 3,
+    "open_tickets": 3,
+    "closed_tickets": 1
+}

@@ -1,0 +1,42 @@
+[
+    {
+        "ticket_id": "INC1001",
+        "customer": "ABC Bank",
+        "severity": "P1",
+        "status": "Open",
+        "issue": "CIFS shares unavailable",
+        "created_days_ago": 4
+    },
+    {
+        "ticket_id": "INC1002",
+        "customer": "XYZ Finance",
+        "severity": "P2",
+        "status": "In Progress",
+        "issue": "High latency on volume",
+        "created_days_ago": 2
+    },
+    {
+        "ticket_id": "INC1003",
+        "customer": "Global Retail",
+        "severity": "P1",
+        "status": "Open",
+        "issue": "NFS mount failure",
+        "created_days_ago": 5
+    },
+    {
+        "ticket_id": "INC1004",
+        "customer": "Metro Healthcare",
+        "severity": "P3",
+        "status": "Closed",
+        "issue": "Snapshot policy clarification",
+        "created_days_ago": 1
+    },
+    {
+        "ticket_id": "INC1005",
+        "customer": "Delta Manufacturing",
+        "severity": "P2",
+        "status": "Open",
+        "issue": "Intermittent SMB authentication failure",
+        "created_days_ago": 6
+    }
+]
